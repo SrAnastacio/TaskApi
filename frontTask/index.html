@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Tarefas .NET 9</title>
+    <!-- Carrega o Tailwind CSS para estilização moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7f7f9; }
+        .task-card { transition: all 0.2s ease-in-out; }
+        .task-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-4xl font-bold text-gray-800 mb-8 border-b-4 border-indigo-500 pb-2">
+            Minhas Tarefas (.NET 9 API)
+        </h1>
+
+        <!-- Formulário de Criação de Tarefa -->
+        <div class="bg-white p-6 rounded-xl shadow-lg mb-8">
+            <h2 class="text-2xl font-semibold text-indigo-600 mb-4">Adicionar Nova Tarefa</h2>
+            <form id="taskForm" class="space-y-4">
+                <input type="text" id="taskTitle" placeholder="Título da Tarefa" required
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 shadow-sm">
+                <textarea id="taskDescription" placeholder="Descrição (opcional)" rows="2"
+                          class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 shadow-sm"></textarea>
+                <button type="submit"
+                        class="w-full bg-indigo-600 text-white p-3 rounded-lg font-semibold hover:bg-indigo-700 transition duration-150 shadow-md">
+                    Criar Tarefa
+                </button>
+            </form>
+        </div>
+
+        <!-- Lista de Tarefas -->
+        <h2 class="text-2xl font-semibold text-gray-700 mb-4">Lista Pendente</h2>
+        <div id="taskList" class="space-y-4">
+            <!-- Tarefas serão injetadas aqui pelo JavaScript -->
+            <p id="loadingMessage" class="text-center text-gray-500">Carregando tarefas...</p>
+        </div>
+    </div>
+
+    <script>
+        // ATENÇÃO: URL CORRIGIDA para corresponder à porta http://localhost:5012 da sua API
+        const API_URL = 'http://localhost:5012/api/tasks';
+        
+        const taskList = document.getElementById('taskList');
+        const taskForm = document.getElementById('taskForm');
+        const loadingMessage = document.getElementById('loadingMessage');
+
+        // Função principal para buscar e renderizar todas as tarefas
+        async function fetchTasks() {
+            loadingMessage.classList.remove('hidden');
+            taskList.innerHTML = '';
+            
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP! Status: ${response.status}`);
+                }
+                const tasks = await response.json();
+                
+                loadingMessage.classList.add('hidden');
+                
+                if (tasks.length === 0) {
+                    taskList.innerHTML = '<p class="text-center text-gray-500 p-4 bg-white rounded-lg shadow-sm">Nenhuma tarefa encontrada. Crie uma!</p>';
+                    return;
+                }
+
+                tasks.forEach(task => {
+                    taskList.appendChild(createTaskElement(task));
+                });
+
+            } catch (error) {
+                console.error("Erro ao buscar tarefas:", error);
+                taskList.innerHTML = `<p class="text-center text-red-600 bg-red-100 p-4 rounded-lg shadow-sm">Erro ao conectar com a API: ${error.message}. Verifique a variável API_URL e se a API .NET está rodando.</p>`;
+            }
+        }
+
+        // Função para criar o elemento HTML de uma tarefa
+        function createTaskElement(task) {
+            const card = document.createElement('div');
+            const isCompletedClass = task.isCompleted 
+                ? 'bg-green-100 border-green-400 opacity-70 line-through' 
+                : 'bg-white border-gray-200';
+            
+            card.className = `task-card flex items-center justify-between p-4 rounded-xl border-l-8 shadow-md ${isCompletedClass}`;
+            card.setAttribute('data-id', task.id);
+
+            const content = `
+                <div class="flex-grow">
+                    <h3 class="text-xl font-semibold text-gray-800">${task.title}</h3>
+                    <p class="text-sm text-gray-500 mt-1">${task.description || 'Sem descrição.'}</p>
+                </div>
+                <div class="flex items-center space-x-3 ml-4">
+                    <!-- Botão de Conclusão/Reabertura (Checkbox) -->
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" ${task.isCompleted ? 'checked' : ''} 
+                               class="toggle-complete h-5 w-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500" 
+                               onchange="toggleComplete(${task.id}, this.checked)">
+                        <span class="text-gray-600 text-sm hidden sm:inline">Concluída</span>
+                    </label>
+
+                    <!-- Botão de Excluir -->
+                    <button onclick="deleteTask(${task.id})" 
+                            class="bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition duration-150 shadow-md"
+                            title="Excluir Tarefa">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 7a1 1 0 012 0v8a1 1 0 11-2 0V7zm4 0a1 1 0 10-2 0v8a1 1 0 102 0V7z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            `;
+            card.innerHTML = content;
+            return card;
+        }
+
+        // Função para criar uma nova tarefa (POST)
+        taskForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDescription').value;
+
+            const newTask = { title, description };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newTask)
+                });
+
+                if (response.ok) {
+                    document.getElementById('taskTitle').value = '';
+                    document.getElementById('taskDescription').value = '';
+                    fetchTasks(); // Recarrega a lista
+                } else {
+                    console.error("Erro ao criar tarefa:", await response.text());
+                }
+            } catch (error) {
+                console.error("Erro de rede ao criar tarefa:", error);
+            }
+        });
+
+        // Função para marcar/desmarcar como concluída (PATCH)
+        async function toggleComplete(id, isCompleted) {
+            const url = `${API_URL}/${id}/complete`; // Rota PATCH que você criou
+
+            try {
+                const response = await fetch(url, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ isCompleted }) // Envia o MarkAsCompleteDTO
+                });
+
+                if (response.status === 204) {
+                    fetchTasks(); // Recarrega para atualizar a UI
+                } else {
+                    console.error(`Erro ao atualizar tarefa ${id}:`, await response.text());
+                }
+            } catch (error) {
+                console.error("Erro de rede ao atualizar tarefa:", error);
+            }
+        }
+
+        // Função para excluir uma tarefa (DELETE)
+        async function deleteTask(id) {
+            if (!confirm("Tem certeza que deseja excluir esta tarefa?")) return;
+
+            const url = `${API_URL}/${id}`;
+
+            try {
+                const response = await fetch(url, {
+                    method: 'DELETE'
+                });
+
+                if (response.status === 204) {
+                    fetchTasks(); // Recarrega a lista
+                } else if (response.status === 404) {
+                     alert("Tarefa não encontrada!");
+                }
+            } catch (error) {
+                console.error("Erro de rede ao excluir tarefa:", error);
+            }
+        }
+
+        // Inicia o carregamento das tarefas ao carregar a página
+        window.onload = fetchTasks;
+
+        // Função substituta de alert/confirm (Para ambiente de desenvolvimento)
+        function alert(message) {
+            console.log("ALERTA: " + message);
+            // Em uma aplicação real, você usaria um modal UI aqui
+        }
+    </script>
+</body>
+</html>

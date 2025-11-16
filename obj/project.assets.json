@@ -3253,19 +3253,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\pc\\.nuget\\packages\\": {}
+    "C:\\Users\\elize\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\pc\\TaskApi\\TaskApi.csproj",
+      "projectUniqueName": "C:\\Users\\elize\\OneDrive\\Área de Trabalho\\TaskApi\\TaskApi.csproj",
       "projectName": "TaskApi",
-      "projectPath": "C:\\Users\\pc\\TaskApi\\TaskApi.csproj",
-      "packagesPath": "C:\\Users\\pc\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\pc\\TaskApi\\obj\\",
+      "projectPath": "C:\\Users\\elize\\OneDrive\\Área de Trabalho\\TaskApi\\TaskApi.csproj",
+      "packagesPath": "C:\\Users\\elize\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\elize\\OneDrive\\Área de Trabalho\\TaskApi\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\pc\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\elize\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net9.0"
@@ -3337,7 +3337,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.304/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.307/PortableRuntimeIdentifierGraph.json"
       }
     }
   }
