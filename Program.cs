@@ -1,41 +1,47 @@
+using TaskApi.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+// --- Serviços (Add...) ---
+builder.Services.AddControllersWithViews();
+builder.Services.AddControllers();
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseInMemoryDatabase("TasksDb"));
+
+builder.Services.AddSwaggerGen();  // <-- funciona com 6.6.2
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// --- Pipeline (Use...) ---
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    // app.MapOpenApi();           // <-- Habilita /openapi/v1.json
+    app.UseSwagger();
+    app.UseSwaggerUI();        // <-- Habilita a interface do Swagger
+    
 }
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+// *** Aqui adicionamos as rotas do MVC ***
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}"
+);
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+// Mantém suas rotas de API funcionando automaticamente:
+app.MapControllers();
 
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+
+// A ordem correta é:
+
+// ✔ 1️⃣ criar o builder
+// ✔ 2️⃣ adicionar serviços
+// ✔ 3️⃣ buildar o app
+// ✔ 4️⃣ configurar o pipeline
+// ✔ 5️⃣ Mapear rotas MVC + API
+// ✔ 6️⃣ rodar
