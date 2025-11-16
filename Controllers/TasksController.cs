@@ -70,7 +70,25 @@ namespace TaskApi.Controllers
 
             return NoContent();
         }
+        // TasksController.cs (Adicionar este novo método)
 
+        // PATCH: api/tasks/{id}/complete
+        [HttpPatch("{id}/complete")] // Rota específica para a ação
+        public async Task<IActionResult> MarkAsComplete(int id, MarkAsCompleteDTO dto)
+        {
+            var task = await _context.Tasks.FindAsync(id);
+
+            if (task == null)
+                return NotFound();
+
+            // 1. Atualiza apenas a propriedade IsCompleted
+            task.IsCompleted = dto.IsCompleted;
+
+            // O Entity Framework Core rastreia a mudança e salva apenas o que foi alterado.
+            await _context.SaveChangesAsync();
+
+            return NoContent(); // Retorno 204 indica sucesso e que não há conteúdo para retornar
+        }
         // DELETE: api/tasks/{id}
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTask(int id)
